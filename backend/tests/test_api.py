@@ -157,6 +157,16 @@ def test_small_groups_are_not_named(client):
     check.assertEqual([r["city"] for r in api.get("/api/cities").json()["rows"]], ["Tampa"])
 
 
+def test_employers_are_listed_at_any_count_under_a_filter(client):
+    api, _ = client
+    everyone = api.get("/api/employers").json()["rows"]
+    narrowed = [api.get("/api/employers", params={"job_function": name}).json() for name in ("Security", "Audit")]
+    listed = [row for answer in narrowed for row in answer["rows"]]
+    # A filter splits the one stored employer's members, and each part is still listed, however small.
+    check.assertTrue(listed)
+    check.assertTrue(all(row["employer"] == "PwC" and 0 < row["members"] < everyone[0]["members"] for row in listed))
+
+
 def test_geography(client):
     api, _ = client
     check.assertEqual({r["county"]: r["members"] for r in api.get("/api/counties").json()["rows"]}, {"Hillsborough": 3, "Pinellas": 2})

@@ -78,7 +78,8 @@ function Notes() {
           and academics are students, professors and teachers.</li>
         <li>Small groups are held back to protect members. An employer, ZIP code or city shared by fewer than five members
           is not stored, so those members count in their county and in totals but not on the employer list or as a point on
-          the map. Filters that select fewer than five members show nothing.</li>
+          the map. Filters that select fewer than five members show nothing. With filters on, the Employers tab can show
+          fewer than five members at a listed employer.</li>
         <li>Dates are kept to the month. Employer names are as members typed them, with common variants of the same name
           merged.</li>
         <li>Small groups give small numbers. A chart for a few dozen members is a count of a few people, not a trend.</li>

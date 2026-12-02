@@ -40,7 +40,7 @@ computer: no report, and nothing from one, is sent anywhere.
 | The key | Kept in this computer's keychain (or the `MEMBERS_KEY` environment variable), never in the database or the repository. |
 | Coarser values | Join and expiry dates are kept to the month. An employer, ZIP code or city shared by fewer than five members is blanked. |
 | Checks that stop a load | [Presidio](https://microsoft.github.io/presidio/) and plain patterns scan every stored piece of text for emails, phone, ID and card numbers and people's names. [Pandera](https://pandera.readthedocs.io) checks that only allowed columns and values are stored. If either fails, nothing is stored. |
-| Display floor | The site lists an employer or city only at five or more of the members shown, and shows nothing when the filters select fewer than five. |
+| Display floor | The site lists a city only at five or more of the members shown, and shows nothing when the filters select fewer than five. Employers have no display floor: with filters on, a stored employer can be shown with fewer than five of the selected members. |
 | Reports deleted | The report files are deleted after a successful load. |
 
 To look at what is stored, open the database read-only and query the view
@@ -202,7 +202,7 @@ off; a signed-in user can read the API's description at `/api/openapi.json`.
 | `GET /api/region-function` | Members by home region and job function |
 | `GET /api/joins/year`, `/api/joins/month` | Current members by when they joined |
 | `GET /api/renewal/{dimension}` | Members who have already renewed into next year, by `tenure`, `seniority` or `member_level` |
-| `GET /api/employers` | Employers with five or more of the selected members |
+| `GET /api/employers` | Every stored employer of the selected members, with how many work there |
 | `GET /api/loads` | Each monthly report loaded, with how many joined, left, rejoined and changed |
 | `GET /api/changes` | Counts of changes between monthly reports, by kind |
 | `GET /api/movement?month=YYYY-MM` | Who joined and left over the 90 days the reports cover |
@@ -222,9 +222,10 @@ combine:
 | `credential` | `CISA` |
 | `exclude` | `county`: ignore that one filter for this request, so a chart that sets a filter can still show the other choices |
 
-Employers and cities are returned only at five or more members, and a set of filters
-that selects fewer than five members returns nothing, so no answer describes a handful
-of people.
+Cities are returned only at five or more members, and a set of filters that selects
+fewer than five members returns nothing. Employers are returned at any count: an employer
+is stored only if five or more members of the chapter named it, but with filters on a row
+can describe fewer than five people.
 
 ## How the numbers are made
 
