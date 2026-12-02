@@ -7,10 +7,10 @@ import { fmt } from '../util.js';
 
 const TOP = 20;
 const SIZES = [
-  { name: '5 to 9', from: 5, to: 9 }, { name: '10 to 19', from: 10, to: 19 },
+  { name: '1 to 4', from: 1, to: 4 }, { name: '5 to 9', from: 5, to: 9 }, { name: '10 to 19', from: 10, to: 19 },
   { name: '20 to 49', from: 20, to: 49 }, { name: '50 or more', from: 50, to: Infinity },
 ];
-const NONE = 'No employer has five or more of these members';
+const NONE = 'None of these members named a listed employer';
 
 export default function Employers() {
   const { values, any, clear } = useFilters();
@@ -31,12 +31,11 @@ export default function Employers() {
   const intro = (
     <>
       <h2 className="wf-h2">Employers</h2>
-      <p className="wf-sub">Employers with five or more of the members shown, as a guide to sponsors, hosts and corporate outreach.</p>
+      <p className="wf-sub">Where the members shown work, as a guide to sponsors, hosts and corporate outreach. An employer is listed if five or more members of the whole chapter named it.</p>
     </>
   );
 
-  // A narrow filter can leave no employer with five of the selected members. Say so plainly, in place of
-  // a page of zeros that reads as if something were broken.
+  // A narrow filter can leave no listed employer at all. Say so plainly, in place of a page of zeros.
   if (data && !rows.length) {
     return (
       <section className="wf-pane" id="employers">
@@ -44,10 +43,10 @@ export default function Employers() {
         <div className="wf-card wf-nothing" role="status">
           <h3 className="wf-h3">No employer to show for {any ? 'this selection' : 'these members'}</h3>
           <p>
-            An employer is named only when five or more of the members shown work there.
-            {any ? ` No five of the ${fmt.int(data.total)} members selected work at the same one, so there is nothing to list.` : ''}
+            An employer is listed only if five or more members of the whole chapter named it.
+            {any ? ` None of the ${fmt.int(data.total)} members selected work at one of those.` : ''}
           </p>
-          <p>It does not mean these members have no employer. Smaller groups are held back so that no row points to a handful of people.</p>
+          <p>It does not mean these members have no employer. Employers named by fewer than five members are not stored.</p>
           {any && <button type="button" className="wf-clear" onClick={clear}>Clear filters to see every employer</button>}
         </div>
       </section>
@@ -60,9 +59,9 @@ export default function Employers() {
 
       <div className="wf-kpis">
         <div className="wf-card wf-kpi">
-          <div className="wf-k-label">Employers with five or more members</div>
+          <div className="wf-k-label">{any ? 'Employers of the members selected' : 'Employers with five or more members'}</div>
           <div className="wf-k-num">{data ? fmt.int(rows.length) : '—'}</div>
-          <div className="wf-k-sub">{any ? 'counting only the members selected; ' : ''}smaller employers are not stored or named, so no row points to a handful of people</div>
+          <div className="wf-k-sub">{any ? 'of the employers that five or more members of the chapter named; a row here can count fewer than five people' : 'employers named by fewer than five members are not stored'}</div>
         </div>
         <div className="wf-card wf-kpi">
           <div className="wf-k-label">Members who work at them</div>
@@ -88,7 +87,7 @@ export default function Employers() {
       <div className="wf-two wf-gap">
         <div className="wf-card">
           <div className="wf-drill-head">
-            <h3 className="wf-h3 wf-flow-title">Every employer with five or more</h3>
+            <h3 className="wf-h3 wf-flow-title">{any ? 'Every listed employer' : 'Every employer with five or more'}</h3>
             <input className="wf-find" type="search" value={find} onChange={(e) => setFind(e.target.value)}
               placeholder="Find an employer" aria-label="Find an employer" />
           </div>
