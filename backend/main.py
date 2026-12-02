@@ -445,10 +445,12 @@ def joins(by: str, con=Depends(selected)):
 
 @data.get("/employers")
 def employers(con=Depends(selected)):
-    """Employers with five or more of the selected members, common name variants merged."""
+    """Every stored employer of the selected members, however few of them work there, common name variants merged.
+    An employer is stored only if five or more members of the whole chapter named it (the loader blanks the rest),
+    so with filters on, a row can count fewer than five people."""
     n = total(con)
     found = rows(con, """SELECT m.employer AS employer, COUNT(*) AS members FROM sel m WHERE m.employer IS NOT NULL
-                         GROUP BY m.employer HAVING COUNT(*) >= ? ORDER BY members DESC, employer""", [MIN_GROUP])
+                         GROUP BY m.employer ORDER BY members DESC, employer""")
     return {"total": n, "rows": [dict(r, share=share(r["members"], n)) for r in found]}
 
 

@@ -27,3 +27,7 @@ demo@example.org
 
 # Not an address: part of the "::add-mask::" instruction that hides the demo session token in the pipeline's log.
 add
+
+# The chapter's published role mailboxes, named in its privacy policy. They are offices, not people.
+President@westfloridaisaca.org
+Membership@westfloridaisaca.org

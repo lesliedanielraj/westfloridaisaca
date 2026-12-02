@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from './auth.jsx';
 import Placeholder from './pages/Placeholder.jsx';
+import Privacy from './pages/Privacy.jsx';
 import SignIn from './pages/SignIn.jsx';
 import Reporting, { TABS } from './pages/Reporting.jsx';
 import Shell, { Icon } from './Shell.jsx';
@@ -14,11 +15,15 @@ export const SECTIONS = [
   { id: 'contact', name: 'Contact Us', icon: 'mail', ready: false },
 ];
 
+// The privacy policy is a page of its own: linked from every footer, not listed in the navigation, and open to
+// anyone, signed in or not.
+const PRIVACY = { id: 'privacy', name: 'Privacy policy' };
+
 // Where the address points: '#events' is a section, '#where' is a tab of Reporting (so older links still work).
 function routeFromAddress() {
   const id = window.location.hash.slice(1);
   if (TABS.some(([tab]) => tab === id)) return { section: 'reporting', tab: id };
-  if (SECTIONS.some((s) => s.id === id)) return { section: id, tab: TABS[0][0] };
+  if (SECTIONS.some((s) => s.id === id) || id === PRIVACY.id) return { section: id, tab: TABS[0][0] };
   return { section: 'home', tab: TABS[0][0] };
 }
 
@@ -110,17 +115,24 @@ export default function App() {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
-  const section = SECTIONS.find((s) => s.id === route.section);
+  const section = SECTIONS.find((s) => s.id === route.section) || PRIVACY;
   const title = section.title || section.name;
   useEffect(() => { document.title = `${title} · ISACA West Florida`; }, [title]);
+  // A new section starts at its top, wherever the last one was scrolled to.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.querySelectorAll('.wf-main, .wf-content').forEach((el) => { el.scrollTop = 0; });
+  }, [section.id]);
   const setTab = (id) => { window.location.hash = id; };
   const { status } = useAuth();
   if (status === 'checking') return <div className="wf-shell" aria-busy="true" />;
-  if (status === 'out') return <SignIn />;
+  if (status === 'out') {
+    return section === PRIVACY ? <div className="wf-shell wf-signin wf-signin-page"><main className="wf-signin-doc"><Privacy standalone /></main></div> : <SignIn />;
+  }
 
   return (
     <Shell sections={SECTIONS} current={section.id} title={title} tools={<Settings />}>
-      {section.id === 'reporting'
+      {section === PRIVACY ? <Privacy /> : section.id === 'reporting'
         ? <Reporting tab={route.tab} setTab={setTab} />
         : <Placeholder name={section.name} icon={<Icon name={section.icon} size={30} />} />}
     </Shell>
