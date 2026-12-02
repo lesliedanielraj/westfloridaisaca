@@ -99,7 +99,7 @@ export default function Shell({ sections, current, title, tools, children }) {
         </header>
         <main className="wf-content">{children}</main>
         <footer className="wf-footer">
-          <span>ISACA West Florida Chapter</span>
+          <span>ISACA West Florida Chapter · <a className="wf-foot-link" href="#privacy">Privacy policy</a></span>
           <PoweredBy />
         </footer>
       </div>

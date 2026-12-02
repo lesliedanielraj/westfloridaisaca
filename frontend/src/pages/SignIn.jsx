@@ -40,7 +40,7 @@ export default function SignIn() {
           <button type="submit" className="wf-signin-go" disabled={busy || !email || !password}>{busy ? 'Signing in…' : 'Sign in'}</button>
         </form>
       </main>
-      <div className="wf-signin-foot"><PoweredBy /></div>
+      <div className="wf-signin-foot"><a className="wf-foot-link" href="#privacy">Privacy policy</a><PoweredBy /></div>
     </div>
   );
 }
