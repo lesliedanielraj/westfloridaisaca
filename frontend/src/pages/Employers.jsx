@@ -13,7 +13,7 @@ const SIZES = [
 const NONE = 'No employer has five or more of these members';
 
 export default function Employers() {
-  const { values } = useFilters();
+  const { values, any, clear } = useFilters();
   const { data } = useApi('/employers', values);
   const [find, setFind] = useState('');
   const rows = data ? data.rows : [];
@@ -28,16 +28,41 @@ export default function Employers() {
     return { category: s.name, members: inBand.length, people: inBand.reduce((n, r) => n + r.members, 0) };
   });
 
-  return (
-    <section className="wf-pane" id="employers">
+  const intro = (
+    <>
       <h2 className="wf-h2">Employers</h2>
       <p className="wf-sub">Employers with five or more of the members shown, as a guide to sponsors, hosts and corporate outreach.</p>
+    </>
+  );
+
+  // A narrow filter can leave no employer with five of the selected members. Say so plainly, in place of
+  // a page of zeros that reads as if something were broken.
+  if (data && !rows.length) {
+    return (
+      <section className="wf-pane" id="employers">
+        {intro}
+        <div className="wf-card wf-nothing" role="status">
+          <h3 className="wf-h3">No employer to show for {any ? 'this selection' : 'these members'}</h3>
+          <p>
+            An employer is named only when five or more of the members shown work there.
+            {any ? ` No five of the ${fmt.int(data.total)} members selected work at the same one, so there is nothing to list.` : ''}
+          </p>
+          <p>It does not mean these members have no employer. Smaller groups are held back so that no row points to a handful of people.</p>
+          {any && <button type="button" className="wf-clear" onClick={clear}>Clear filters to see every employer</button>}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="wf-pane" id="employers">
+      {intro}
 
       <div className="wf-kpis">
         <div className="wf-card wf-kpi">
           <div className="wf-k-label">Employers with five or more members</div>
           <div className="wf-k-num">{data ? fmt.int(rows.length) : '—'}</div>
-          <div className="wf-k-sub">smaller employers are not stored or named, so no row points to a handful of people</div>
+          <div className="wf-k-sub">{any ? 'counting only the members selected; ' : ''}smaller employers are not stored or named, so no row points to a handful of people</div>
         </div>
         <div className="wf-card wf-kpi">
           <div className="wf-k-label">Members who work at them</div>
